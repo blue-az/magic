@@ -106,6 +106,7 @@ return:@"<!DOCTYPE html>
 const DOMAINS_API   = '/magic/system/phoenix/domains';
 const STATUS_API    = '/magic/system/phoenix/status';
 const PROJECTS_API  = '/magic/system/phoenix/projects';
+const PROGRESS_API  = '/magic/system/phoenix/progress';
 function badgeClass(t) {
   if (t === 'dash')       return 'badge-dash';
   if (t === 'streamlit')  return 'badge-streamlit';
@@ -159,19 +160,43 @@ function renderProjects(projects) {
   html += '</div>';
   return html;
 }
+function renderProgress(phases) {
+  const projects = [...new Set(phases.map(p => p.project))];
+  const icon = { verified:'✓', blocked:'✗', quarantined:'⚠', provisional:'~', 'in-progress':'…' };
+  const col  = { verified:'#4ade80', blocked:'#f87171', quarantined:'#fb923c', provisional:'#facc15', 'in-progress':'#60a5fa' };
+  let html = '<div class=""section-label"">Project progress</div><div class=""grid"">';
+  for (const proj of projects) {
+    const ps = phases.filter(p => p.project === proj);
+    const done = ps.filter(p => p.status === 'verified').length;
+    const pct  = Math.round(done / ps.length * 100);
+    html += '<div class=""card""><div class=""card-header""><span class=""domain-name"">' + proj + '</span>'
+      + '<span style=""font-size:0.8rem;color:#888"">' + done + '/' + ps.length + '</span></div>'
+      + '<div style=""margin:0.5rem 0;background:#2a2a3a;border-radius:4px;height:4px"">'
+      + '<div style=""width:' + pct + '%;background:#4ade80;height:4px;border-radius:4px""></div></div>';
+    for (const p of ps) {
+      const c = col[p.status] || '#888';
+      const i = icon[p.status] || '?';
+      html += '<div style=""display:flex;align-items:baseline;gap:0.4rem;margin:0.2rem 0"">'
+        + '<span style=""color:' + c + ';font-size:0.75rem;flex-shrink:0;width:1rem"">' + i + '</span>'
+        + '<span style=""font-size:0.78rem;color:#aaa"">' + p.phase + '</span></div>';
+    }
+    html += '</div>';
+  }
+  return html + '</div>';
+}
 async function main() {
-  const [domainsRes, statusRes, projectsRes] = await Promise.all([
-    fetch(DOMAINS_API),
-    fetch(STATUS_API),
-    fetch(PROJECTS_API)
+  const [domainsRes, statusRes, projectsRes, progressRes] = await Promise.all([
+    fetch(DOMAINS_API), fetch(STATUS_API), fetch(PROJECTS_API), fetch(PROGRESS_API)
   ]);
   const domains  = await domainsRes.json();
   const statArr  = await statusRes.json();
   const projects = await projectsRes.json();
+  const phases   = await progressRes.json();
   const statuses = {};
   for (const s of statArr) statuses[s.port] = s.live;
   render(domains, statuses);
   document.getElementById('root').innerHTML += renderProjects(projects);
+  document.getElementById('root').innerHTML += renderProgress(phases);
 }
 main().catch(e => { document.getElementById('root').innerHTML = '<p style=""color:#f87171"">Error: ' + e.message + '</p>'; });
 </script>

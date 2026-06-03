@@ -1,0 +1,103 @@
+/*
+ * Project Phoenix — phase progress registry.
+ */
+.arguments
+
+.phases
+   .:
+      project:ControlPlane
+      phase:Initial Registry Setup
+      status:verified
+      note:domains.hl schema and validate_domain_registry.py
+   .:
+      project:ControlPlane
+      phase:Portfolio Onboarding
+      status:verified
+      note:All 13 domains registered and path-validated
+   .:
+      project:ControlPlane
+      phase:Shim Dispatcher and Routing
+      status:verified
+      note:offline_agent_plugins.py; 5/5 tests; live firewall gating
+   .:
+      project:PolicyHarness
+      phase:R1 Policy Engine
+      status:verified
+      note:policy_engine.py enforcing configs/policy.hl; Codex-verified
+   .:
+      project:PolicyHarness
+      phase:R2-R4 Live Integration
+      status:verified
+      note:Shadow bridge; live bridge; validator hardening
+   .:
+      project:PolicyHarness
+      phase:R5 Dashboard Verification
+      status:verified
+      note:Deterministic evidence; self-breaking trap resolved
+   .:
+      project:PolicyHarness
+      phase:PreToolUse Durable Port
+      status:verified
+      note:Claude Code hook; deny/allow vocabulary; fail-closed
+   .:
+      project:ProximityAgent
+      phase:BENCH-003 Wireless Bring-Up
+      status:verified
+      note:Two nRF52840 nodes; BLE paired-sensor distance exchange
+   .:
+      project:ProximityAgent
+      phase:HIL-001 Materialized Subset Proof
+      status:verified
+      note:Rust substrate; MCU cycle advancement; I2C handshake
+   .:
+      project:ProximityAgent
+      phase:HIL-002 Database Replay
+      status:quarantined
+      note:Threshold logic verified; FALL SIMULATION provenance undocumented
+   .:
+      project:ProximityAgent
+      phase:Tier-2 EMI Hardening
+      status:verified
+      note:330mm physics-derived bound; FN 3.0 to 1.0
+   .:
+      project:ProximityAgent
+      phase:Battery-Powered Characterization
+      status:blocked
+      note:Hard blocker; board inspection pending
+   .:
+      project:DashboardHub
+      phase:Magic Server Single-Server
+      status:verified
+      note:port 5000; search-charter endpoint live
+   .:
+      project:DashboardHub
+      phase:Domain Registry API
+      status:verified
+      note:domains.get.hl; 13 domains; validated paths
+   .:
+      project:DashboardHub
+      phase:Dashboard Status and Hub
+      status:verified
+      note:hub.get.hl; status.get.hl; live port probing; launch_hub.sh
+   .:
+      project:DashboardHub
+      phase:Bottleneck and Progress Tracking
+      status:in-progress
+      note:projects.get.hl live; progress.get.hl this session
+   .:
+      project:AppleWatchConversion
+      phase:AW-ZEPP-001 Initial Mapping
+      status:verified
+      note:Session alignment established
+   .:
+      project:AppleWatchConversion
+      phase:AW-ZEPP-003 Threshold Tuning
+      status:provisional
+      note:60shot 100% at threshold 10.0; 2s clock shift in first 9 swings
+   .:
+      project:AppleWatchConversion
+      phase:Third-Session Validation
+      status:blocked
+      note:Cannot cite externally until third session confirms threshold
+
+return-nodes:x:@.phases/*
