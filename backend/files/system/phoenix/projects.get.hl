@@ -33,6 +33,6 @@
       project:OperatorDoctorInterface
       status:ready_to_implement
       blocked_on:Decision to hand off to Agy; review of implementation when done
-      context:3 specs written in docs/operator/: EXECUTOR_IDENTITY_SPEC.md, VERIFIED_BY_GUARD_SPEC.md, USAGE_AUTOIMPORT_SPEC.md. op-* OS users provisioned. Enforced identity unexercised. verified_by still honor-system (impersonation demonstrated 2x).
+      context:3 specs written (EXECUTOR_IDENTITY, VERIFIED_BY_GUARD, USAGE_AUTOIMPORT). op-* OS users provisioned. Enforced identity unexercised. verified_by still honor-system (impersonation demonstrated 2x).
 
 return-nodes:x:@.projects/*
