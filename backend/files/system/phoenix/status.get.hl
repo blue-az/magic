@@ -1,0 +1,60 @@
+/*
+ * Server-side dashboard status check.
+ * Probes each port; live:true if it responds.
+ */
+.arguments
+
+// Default all ports to stopped
+.r8050:bool:false
+.r8501:bool:false
+.r8502:bool:false
+.r8503:bool:false
+.r8504:bool:false
+
+try
+   http.get:"http://localhost:8050"
+   set-value:x:@.r8050
+      .:bool:true
+.catch
+
+try
+   http.get:"http://localhost:8501"
+   set-value:x:@.r8501
+      .:bool:true
+.catch
+
+try
+   http.get:"http://localhost:8502"
+   set-value:x:@.r8502
+      .:bool:true
+.catch
+
+try
+   http.get:"http://localhost:8503"
+   set-value:x:@.r8503
+      .:bool:true
+.catch
+
+try
+   http.get:"http://localhost:8504"
+   set-value:x:@.r8504
+      .:bool:true
+.catch
+
+unwrap:x:+/*/*
+return
+   .
+      port:int:8050
+      live:x:@.r8050
+   .
+      port:int:8501
+      live:x:@.r8501
+   .
+      port:int:8502
+      live:x:@.r8502
+   .
+      port:int:8503
+      live:x:@.r8503
+   .
+      port:int:8504
+      live:x:@.r8504

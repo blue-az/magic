@@ -1,0 +1,160 @@
+/*
+ * Project Phoenix Dashboard Hub — returns the hub HTML page.
+ */
+.arguments
+
+response.headers.set
+   Content-Type:text/html; charset=utf-8
+
+return:@"<!DOCTYPE html>
+<html lang=""en"">
+<head>
+<meta charset=""UTF-8"">
+<meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
+<title>Project Phoenix — Dashboard Hub</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f1117;
+    color: #e0e0e0;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #2a2a3a;
+    padding-bottom: 1rem;
+  }
+  h1 { font-size: 1.4rem; font-weight: 600; color: #fff; }
+  .subtitle { font-size: 0.85rem; color: #666; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  .card {
+    background: #1a1a2e;
+    border: 1px solid #2a2a3a;
+    border-radius: 8px;
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    transition: border-color 0.15s;
+  }
+  .card:hover { border-color: #4a4a6a; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; }
+  .domain-name { font-weight: 600; font-size: 1rem; color: #fff; }
+  .badge {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .badge-dash       { background: #1e3a5f; color: #5ba3f5; }
+  .badge-streamlit  { background: #2a1f3a; color: #c084fc; }
+  .badge-none       { background: #1f2a1f; color: #6a9a6a; }
+  .description { font-size: 0.82rem; color: #888; line-height: 1.4; }
+  .port-row {
+    font-size: 0.78rem;
+    color: #555;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .dot-live    { background: #4ade80; box-shadow: 0 0 4px #4ade80; }
+  .dot-stopped { background: #444; }
+  .open-btn {
+    margin-top: auto;
+    padding: 0.45rem 1rem;
+    border-radius: 5px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    border: none;
+    transition: opacity 0.15s;
+    display: block;
+  }
+  .open-btn:hover { opacity: 0.85; }
+  .btn-live    { background: #2563eb; color: #fff; }
+  .btn-stopped { background: #2a2a3a; color: #666; cursor: default; }
+  .section-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #444;
+    margin: 1.5rem 0 0.5rem;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Project Phoenix</h1>
+  <span class=""subtitle"">Dashboard Hub</span>
+</header>
+<div id=""root""><p style=""color:#666"">Loading...</p></div>
+<script>
+const DOMAINS_API = '/magic/system/phoenix/domains';
+const STATUS_API  = '/magic/system/phoenix/status';
+function badgeClass(t) {
+  if (t === 'dash')       return 'badge-dash';
+  if (t === 'streamlit')  return 'badge-streamlit';
+  return 'badge-none';
+}
+function render(domains, statuses) {
+  const live = domains.filter(d => d.port > 0);
+  const idle = domains.filter(d => d.port === 0);
+  let html = '';
+  if (live.length) {
+    html += '<div class=""section-label"">Live dashboards</div><div class=""grid"">';
+    for (const d of live) {
+      const on  = statuses[d.port] || false;
+      const url = 'http://localhost:' + d.port;
+      html += '<div class=""card"">'
+        + '<div class=""card-header""><span class=""domain-name"">' + d.domain + '</span>'
+        + '<span class=""badge ' + badgeClass(d.dashboard_type) + '"">' + d.dashboard_type + '</span></div>'
+        + '<div class=""description"">' + d.description + '</div>'
+        + '<div class=""port-row""><span class=""status-dot ' + (on ? 'dot-live' : 'dot-stopped') + '""></span>port ' + d.port + ' &mdash; ' + (on ? 'live' : 'stopped') + '</div>'
+        + (on ? '<a class=""open-btn btn-live"" href=""' + url + '"" target=""_blank"">Open &rarr;</a>'
+               : '<span class=""open-btn btn-stopped"">Not running</span>')
+        + '</div>';
+    }
+    html += '</div>';
+  }
+  if (idle.length) {
+    html += '<div class=""section-label"">Agent domains (no dashboard)</div><div class=""grid"">';
+    for (const d of idle) {
+      html += '<div class=""card"">'
+        + '<div class=""card-header""><span class=""domain-name"">' + d.domain + '</span>'
+        + '<span class=""badge badge-none"">agent</span></div>'
+        + '<div class=""description"">' + d.description + '</div>'
+        + '</div>';
+    }
+    html += '</div>';
+  }
+  document.getElementById('root').innerHTML = html;
+}
+async function main() {
+  const [domainsRes, statusRes] = await Promise.all([
+    fetch(DOMAINS_API),
+    fetch(STATUS_API)
+  ]);
+  const domains  = await domainsRes.json();
+  const statArr  = await statusRes.json();
+  const statuses = {};
+  for (const s of statArr) statuses[s.port] = s.live;
+  render(domains, statuses);
+}
+main().catch(e => { document.getElementById('root').innerHTML = '<p style=""color:#f87171"">Error: ' + e.message + '</p>'; });
+</script>
+</body>
+</html>"

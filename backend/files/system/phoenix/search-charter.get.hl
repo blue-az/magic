@@ -1,0 +1,29 @@
+/*
+ * Live Search through the Bulkhead Tau Charter.
+ * Returns snippets from papers matching the [query] argument.
+ */
+.arguments
+   query:string
+
+// Sanity check
+validators.mandatory:x:@.arguments/*/query
+
+// Connect to the Charter database
+data.connect:domains/charter
+
+   // Query for matches in title or content
+   strings.concat
+      .:"%"
+      get-value:x:@.arguments/*/query
+      .:"%"
+   data.read
+      table:bt_library
+      columns:id, title, content
+      where
+         or
+            title.like:x:@strings.concat
+            content.like:x:@strings.concat
+      limit:5
+
+   // Return results
+   return-nodes:x:@data.read/*

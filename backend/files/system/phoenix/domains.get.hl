@@ -1,0 +1,101 @@
+/*
+ * Project Phoenix domain and dashboard registry.
+ * Returns the manifest of all registered domains with dashboard launch info.
+ */
+.arguments
+
+// Domain manifest — port 0 means no live dashboard configured
+.manifest
+   .:
+      domain:TourAgent
+      description:ATP/WTA tour statistics and match delegation
+      path:domains/ExperimentalAgents/TourAgent
+      dashboard_type:none
+      port:int:0
+      launch:
+   .:
+      domain:TennisAgent
+      description:Live sensor cockpit — Babolat + Apple Watch + Zepp
+      path:domains/SensorAgents/TennisAgent
+      dashboard_type:dash
+      port:int:8050
+      launch:bash domains/SensorAgents/TennisAgent/cockpit_poc/web_cockpit/start.sh
+   .:
+      domain:GarminAgent
+      description:Garmin Connect activity and HR analytics
+      path:domains/SensorAgents/GarminAgent
+      dashboard_type:streamlit
+      port:int:8501
+      launch:streamlit run Dash/GarminConnect/streamlit_app.py --server.port 8501
+   .:
+      domain:LinkBab
+      description:Babolat racquet sensor dashboard
+      path:Dash/LinkBab
+      dashboard_type:streamlit
+      port:int:8502
+      launch:streamlit run Dash/LinkBab/dashboard.py --server.port 8502
+   .:
+      domain:LinkZepp
+      description:Zepp U sensor dashboard
+      path:Dash/LinkZepp
+      dashboard_type:streamlit
+      port:int:8503
+      launch:streamlit run Dash/LinkZepp/dashboard.py --server.port 8503
+   .:
+      domain:GolfAgent
+      description:Golf practice analytics
+      path:domains/SensorAgents/GolfAgent
+      dashboard_type:none
+      port:int:0
+      launch:
+   .:
+      domain:YieldModel
+      description:Semiconductor yield modeling
+      path:domains/StandardsAgents/YieldModel
+      dashboard_type:streamlit
+      port:int:8504
+      launch:streamlit run YieldModel/Fab/streamlit_app.py --server.port 8504
+   .:
+      domain:ParableAgent
+      description:Parable analysis and study guide generation
+      path:domains/EducationAgents/DialecticAgent/ParableAgent
+      dashboard_type:none
+      port:int:0
+      launch:
+   .:
+      domain:Portfolio
+      description:Personal portfolio watchlist and alerts
+      path:domains/PersonalAgents/Portfolio
+      dashboard_type:none
+      port:int:0
+      launch:
+   .:
+      domain:GlobalTemperature
+      description:Climate data — temperature and CO2 trends
+      path:domains/ScienceAgents/GlobalTemperature
+      dashboard_type:none
+      port:int:0
+      launch:
+   .:
+      domain:ISO13485
+      description:ISO 13485 compliance and audit tools
+      path:domains/StandardsAgents/ISO_13485
+      dashboard_type:none
+      port:int:0
+      launch:
+   .:
+      domain:PPR_Agent
+      description:Market share and device search
+      path:domains/DemoAgents/PPR_Agent
+      dashboard_type:none
+      port:int:0
+      launch:
+   .:
+      domain:QCiAgent
+      description:QCI demo agent
+      path:domains/DemoAgents/QCiAgent
+      dashboard_type:none
+      port:int:0
+      launch:
+
+return-nodes:x:@.manifest/*
