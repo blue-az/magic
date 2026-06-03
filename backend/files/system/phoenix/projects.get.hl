@@ -31,8 +31,8 @@
       context:Inspired by Vinh Nguyen PBC-spec post 2026-06-02; symmetry between trust levels and BT status fields
    .:
       project:OperatorDoctorInterface
-      status:idea
-      blocked_on:Define interface scope — visual panel vs CLI improvement vs Magic endpoint
-      context:operator doctor CLI-only; 30 warnings in last run
+      status:ready_to_implement
+      blocked_on:Decision to hand off to Agy; review of implementation when done
+      context:3 specs written in docs/operator/: EXECUTOR_IDENTITY_SPEC.md, VERIFIED_BY_GUARD_SPEC.md, USAGE_AUTOIMPORT_SPEC.md. op-* OS users provisioned. Enforced identity unexercised. verified_by still honor-system (impersonation demonstrated 2x).
 
 return-nodes:x:@.projects/*
