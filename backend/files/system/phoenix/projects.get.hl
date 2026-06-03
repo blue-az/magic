@@ -1,0 +1,38 @@
+/*
+ * Project Phoenix — human-bottleneck registry.
+ */
+.arguments
+
+.projects
+   .:
+      project:ProximityAgent
+      status:active
+      blocked_on:Battery board inspection/swap; Tier-2.5 BSRR→ODR escalation decision
+      context:220W stable floor post-CRASH-20260502; Tier-2 closed 2026-05-14
+   .:
+      project:BulkheadTau
+      status:active
+      blocked_on:TennisAgent tool audit (core vs deprecated sign-off); domain trust-level sign-off in domains.hl
+      context:13 domains registered as candidates; 538 tools unaudited
+   .:
+      project:AppleWatchConversion
+      status:blocked
+      blocked_on:Third-session validation run to confirm AW-ZEPP-003 threshold
+      context:Tuned on 2 sessions only; 60shot 100% at threshold 10.0; not citable until third session
+   .:
+      project:MagicRefactor
+      status:active
+      blocked_on:Decide shim vs live Magic instance as durable target
+      context:Hub working on shim; live Magic running; search-charter proven
+   .:
+      project:PBCxBT
+      status:idea
+      blocked_on:Define what this actually is — no spec, no scope
+      context:Inspired by Vinh Nguyen PBC-spec post 2026-06-02; symmetry between trust levels and BT status fields
+   .:
+      project:OperatorDoctorInterface
+      status:idea
+      blocked_on:Define interface scope — visual panel vs CLI improvement vs Magic endpoint
+      context:operator doctor CLI-only; 30 warnings in last run
+
+return-nodes:x:@.projects/*

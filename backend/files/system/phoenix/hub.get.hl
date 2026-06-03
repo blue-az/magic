@@ -103,8 +103,9 @@ return:@"<!DOCTYPE html>
 </header>
 <div id=""root""><p style=""color:#666"">Loading...</p></div>
 <script>
-const DOMAINS_API = '/magic/system/phoenix/domains';
-const STATUS_API  = '/magic/system/phoenix/status';
+const DOMAINS_API   = '/magic/system/phoenix/domains';
+const STATUS_API    = '/magic/system/phoenix/status';
+const PROJECTS_API  = '/magic/system/phoenix/projects';
 function badgeClass(t) {
   if (t === 'dash')       return 'badge-dash';
   if (t === 'streamlit')  return 'badge-streamlit';
@@ -143,16 +144,34 @@ function render(domains, statuses) {
   }
   document.getElementById('root').innerHTML = html;
 }
+function renderProjects(projects) {
+  const statusColor = { active: '#4ade80', blocked: '#f87171', idea: '#facc15' };
+  let html = '<div class=""section-label"">Your bottlenecks</div><div class=""grid"">';
+  for (const p of projects) {
+    const color = statusColor[p.status] || '#888';
+    html += '<div class=""card"">'
+      + '<div class=""card-header""><span class=""domain-name"">' + p.project + '</span>'
+      + '<span class=""badge"" style=""background:#1a1a2e;color:' + color + '"">● ' + p.status + '</span></div>'
+      + '<div class=""description"" style=""color:#aaa;margin-top:0.3rem""><strong style=""color:#ccc"">Blocked on:</strong> ' + p.blocked_on + '</div>'
+      + '<div class=""description"" style=""margin-top:0.3rem"">' + p.context + '</div>'
+      + '</div>';
+  }
+  html += '</div>';
+  return html;
+}
 async function main() {
-  const [domainsRes, statusRes] = await Promise.all([
+  const [domainsRes, statusRes, projectsRes] = await Promise.all([
     fetch(DOMAINS_API),
-    fetch(STATUS_API)
+    fetch(STATUS_API),
+    fetch(PROJECTS_API)
   ]);
   const domains  = await domainsRes.json();
   const statArr  = await statusRes.json();
+  const projects = await projectsRes.json();
   const statuses = {};
   for (const s of statArr) statuses[s.port] = s.live;
   render(domains, statuses);
+  document.getElementById('root').innerHTML += renderProjects(projects);
 }
 main().catch(e => { document.getElementById('root').innerHTML = '<p style=""color:#f87171"">Error: ' + e.message + '</p>'; });
 </script>
