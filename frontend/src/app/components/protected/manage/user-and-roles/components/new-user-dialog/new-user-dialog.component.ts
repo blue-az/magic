@@ -55,9 +55,15 @@ export class NewUserDialogComponent implements OnInit {
       next: (roles: Role[]) => {
 
         this.generalService.hideLoading();
-        this.data = roles;
+        this.data = roles || [];
         const guestExisting: any = this.data.find((item: Role) => item.name === 'guest');
-        guestExisting ? this.userForm.patchValue({ role: ['guest'] }) : this.userForm.patchValue({ role: [this.data[0].name] })
+        if (guestExisting) {
+          this.userForm.patchValue({ role: ['guest'] });
+        } else if (this.data.length > 0) {
+          this.userForm.patchValue({ role: [this.data[0].name] });
+        } else {
+          this.userForm.patchValue({ role: [] });
+        }
       }
     });
   }
@@ -78,7 +84,7 @@ export class NewUserDialogComponent implements OnInit {
         if (res) {
 
           const promises: Promise<any>[] = [];
-          if (this.userForm.value.role.length) {
+          if (this.userForm.value.role && this.userForm.value.role.length) {
             for (const role of this.userForm.value.role) {
               promises.push(this.addRole(role));
             }
@@ -149,13 +155,14 @@ export class NewUserDialogComponent implements OnInit {
       this.userService.addExtra(data).subscribe({
         next: (res: any) => {
           if (res.result === 'success') {
-            resolve('ok')
+            resolve('ok');
+          } else {
+            resolve('error');
           }
         },
-        error: () => { resolve('error') }
-      })
-      resolve('ok')
-    })
+        error: () => { resolve('error'); }
+      });
+    });
   }
 
   private addName() {
@@ -168,12 +175,13 @@ export class NewUserDialogComponent implements OnInit {
       this.userService.addExtra(data).subscribe({
         next: (res: any) => {
           if (res.result === 'success') {
-            resolve('ok')
+            resolve('ok');
+          } else {
+            resolve('error');
           }
         },
-        error: () => { resolve('error') }
-      })
-      resolve('ok')
+        error: () => { resolve('error'); }
+      });
     });
   }
 }
