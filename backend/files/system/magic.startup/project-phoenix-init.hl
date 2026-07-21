@@ -1,0 +1,32 @@
+
+/*
+ * Dynamic Project Phoenix Domain Discovery.
+ * Automatically registers every database found in the 'domains/' folder.
+ */
+
+// 1. List all .db files in the domains directory
+io.file.list:/data/domains/
+   filter:*.db
+
+// 2. Iterate and log each domain
+for-each:x:@io.file.list/*
+   
+   // Strip the .db extension to get the domain name
+   .name
+   set-value:x:@.name
+      strings.replace:x:@.dp/#
+         .:.db
+         .:
+   
+   // Clean up path for registration (strip leading /data/ for connection string)
+   .path
+   set-value:x:@.path
+      strings.replace:x:@.dp/#
+         .:/data/
+         .:
+   
+   log.info:Joining Project Phoenix domain to Command Center
+      domain:x:@.name
+      path:x:@.path
+
+log.info:Project Phoenix Command Center auto-discovery complete.

@@ -98,4 +98,11 @@
       port:int:0
       launch:
 
+   .:
+      domain:PeriodicAgent
+      description:Periodic table element lookup and filtering
+      path:domains/ExperimentalAgents/PeriodicAgent
+      dashboard_type:none
+      port:int:0
+      launch:
 return-nodes:x:@.manifest/*
